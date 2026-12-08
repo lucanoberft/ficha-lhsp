@@ -383,8 +383,8 @@ const TIPOS={
  pre:['cp_fin','cp_tipo','cp_end','cp_bairro'],
  req:[['cp_nome','nome do proprietário'],['cp_cpf','CPF do proprietário'],['cp_tel','telefone do proprietário'],['cp_end','endereço do imóvel']],
  secs:()=>[{id:'imovel',t:'Imóvel',sub:'Localização e finalidade.',fields:[
-   {k:'cp_fin',l:'Finalidade',t:'select',opts:['Locação','Venda','Venda e locação','Temporada'],s:2},{k:'cp_tipo',l:'Tipo de imóvel',t:'select',opts:['Apartamento','Casa','Sala comercial','Loja','Galpão','Terreno','Rural','Outro'],s:2},
-   {k:'cp_end',l:'Endereço (rua, número, unidade)',s:4,req:true},{k:'cp_cond',l:'Condomínio',s:2,show:g=>!['Terreno','Rural'].includes(g('cp_tipo'))},{k:'cp_bairro',l:'Bairro'},{k:'cp_cidade',l:'Cidade',v:'São Paulo'},
+   {k:'cp_fin',l:'Finalidade',free:true,t:'select',opts:['Locação','Venda','Venda e locação','Temporada'],s:2},{k:'cp_tipo',l:'Tipo de imóvel',free:true,t:'select',opts:['Apartamento','Casa','Sala comercial','Loja','Galpão','Terreno','Rural','Outro'],s:2},
+   {k:'cp_end',l:'Endereço (rua, número, unidade)',s:4,req:true,free:true},{k:'cp_cond',l:'Condomínio',s:2,show:g=>!['Terreno','Rural'].includes(g('cp_tipo'))},{k:'cp_bairro',l:'Bairro',free:true},{k:'cp_cidade',l:'Cidade',v:'São Paulo'},
    {k:'cp_cep',l:'CEP',t:'cep'}]},
   {id:'caracteristicas',t:'Características',sub:'Área, cômodos e vagas.',fields:[
    {k:'cp_area',l:'Área útil (m²)',t:'num'},
@@ -627,6 +627,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('.tipo');if(!b)return;
 const T=TIPOS[sel];const all=T.secs().flatMap(s=>s.rep?[]:s.fields);const fs=T.pre.map(k=>all.find(f=>f.k===k)).filter(Boolean);
 pf.innerHTML=groupHTML(fs.map(f=>({...f,req:false})),'');for(const f of fs)if(f.v&&pf.elements[f.k])pf.elements[f.k].value=f.v;
 document.getElementById('admPreTit').textContent='Dados que a LHSP já preenche: '+T.curto;
+const livre=fs.length&&fs.every(f=>f.free);document.querySelector('#admPre .ch p').textContent=livre?'Opcional. O cliente recebe esses campos preenchidos e pode corrigir.':'O cliente recebe esses campos preenchidos e travados.';
 document.getElementById('admPre').classList.remove('hide');document.getElementById('admLink').classList.remove('hide');limpa();
 document.getElementById('admPre').scrollIntoView({behavior:'smooth',block:'start'})});
 pf.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.mask)t.value=masks[t.dataset.mask](t.value);limpa()});pf.addEventListener('change',limpa);
@@ -634,7 +635,7 @@ bt.addEventListener('click',async()=>{if(!sel)return;const d={};for(const el of 
 bt.disabled=true;lm.textContent='Gerando link...';
 try{const r=await fetch(API+'/ficha-lhsp-salvar?'+new URLSearchParams({t:sel,d:JSON.stringify(d)}));const j=await r.json();if(!j.codigo)throw 0;
 atual=location.origin+location.pathname+'?c='+j.codigo;out.value=atual;
-wa.href='https://wa.me/?text='+encodeURIComponent('Segue a '+TIPOS[sel].tit.toLowerCase()+' da LHSP. Preencha e envie o PDF por aqui: '+atual);
+wa.href='https://wa.me/?text='+encodeURIComponent(TIPOS[sel].upload?('Segue a '+TIPOS[sel].tit.toLowerCase()+' da LHSP. Preencha os dados, toque em Adicionar fotos para escolher as fotos do imóvel e, no fim, toque em Enviar para a LHSP: '+atual):('Segue a '+TIPOS[sel].tit.toLowerCase()+' da LHSP. Preencha e envie o PDF por aqui: '+atual));
 wa.classList.remove('off');cp.classList.remove('off');lm.textContent='Link pronto. Envie pelo WhatsApp ou copie.'}
 catch(e){lm.textContent='Não foi possível gerar o link agora. Tente de novo em instantes.'}bt.disabled=false});
 cp.addEventListener('click',async()=>{if(!atual)return;try{await navigator.clipboard.writeText(atual);lm.textContent='Link copiado.'}catch(e){out.select();lm.textContent='Selecione e copie o link acima.'}});
