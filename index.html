@@ -381,32 +381,22 @@ const TIPOS={
 'captacao':{nome:'Captação de imóvel',curto:'Captação',desc:'Dados do imóvel e do proprietário para venda ou locação, com fotos de referência.',eye:'Captação · Imóvel',tit:'Ficha de captação de imóvel',
  lead:'Preencha os dados do imóvel e do proprietário. No fim, envie a ficha para a LHSP ou salve em PDF.',upload:true,
  pre:['cp_fin','cp_tipo','cp_end','cp_bairro'],
- req:[['cp_nome','nome do proprietário'],['cp_tel','telefone do proprietário'],['cp_end','endereço do imóvel']],
+ req:[['cp_nome','nome do proprietário'],['cp_cpf','CPF do proprietário'],['cp_tel','telefone do proprietário'],['cp_end','endereço do imóvel']],
  secs:()=>[{id:'imovel',t:'Imóvel',sub:'Localização e finalidade.',fields:[
    {k:'cp_fin',l:'Finalidade',t:'select',opts:['Locação','Venda','Venda e locação','Temporada'],s:2},{k:'cp_tipo',l:'Tipo de imóvel',t:'select',opts:['Apartamento','Casa','Sala comercial','Loja','Galpão','Terreno','Rural','Outro'],s:2},
-   {k:'cp_sub',l:'Subcategoria',t:'select',opts:['','Padrão','Alto padrão','Cobertura','Cobertura duplex','Duplex','Triplex','Flat','Kitnet','Studio','Garden','Térrea','Sobrado','Casa em condomínio'],s:2,show:g=>['Apartamento','Casa'].includes(g('cp_tipo'))},
    {k:'cp_end',l:'Endereço (rua, número, unidade)',s:4,req:true},{k:'cp_cond',l:'Condomínio',s:2,show:g=>!['Terreno','Rural'].includes(g('cp_tipo'))},{k:'cp_bairro',l:'Bairro'},{k:'cp_cidade',l:'Cidade',v:'São Paulo'},
-   {k:'cp_cep',l:'CEP',t:'cep'},{k:'cp_ref',l:'Ponto de referência',s:2}]},
-  {id:'caracteristicas',t:'Características',sub:'Áreas, cômodos, vagas e estado.',fields:[
-   {k:'cp_area',l:'Área útil (m²)',t:'num'},{k:'cp_areat',l:'Área total (m²)',t:'num'},
+   {k:'cp_cep',l:'CEP',t:'cep'}]},
+  {id:'caracteristicas',t:'Características',sub:'Área, cômodos e vagas.',fields:[
+   {k:'cp_area',l:'Área útil (m²)',t:'num'},
    {k:'cp_dorm',l:'Dormitórios',t:'num',show:g=>!['Terreno','Galpão','Loja'].includes(g('cp_tipo'))},{k:'cp_suite',l:'Suítes',t:'num',show:g=>['Apartamento','Casa','Rural'].includes(g('cp_tipo'))},
-   {k:'cp_ban',l:'Banheiros',t:'num',show:g=>g('cp_tipo')!=='Terreno'},{k:'cp_lavabo',l:'Lavabos',t:'num',show:g=>['Apartamento','Casa'].includes(g('cp_tipo'))},{k:'cp_closet',l:'Closets',t:'num',show:g=>['Apartamento','Casa'].includes(g('cp_tipo'))},
-   {k:'cp_vagas',l:'Vagas',t:'num',show:g=>g('cp_tipo')!=='Terreno'},{k:'cp_vagascob',l:'Vagas cobertas',t:'num',show:g=>g('cp_tipo')!=='Terreno'},{k:'cp_vagatipo',l:'Tipo de vaga',t:'select',opts:['','Individual','Gaveta','Rotativa'],show:g=>g('cp_tipo')!=='Terreno'},
-   {k:'cp_andar',l:'Andar',t:'num',show:g=>['Apartamento','Sala comercial'].includes(g('cp_tipo'))},{k:'cp_ano',l:'Ano de construção',t:'num',show:g=>g('cp_tipo')!=='Terreno'},
+   {k:'cp_ban',l:'Banheiros',t:'num',show:g=>g('cp_tipo')!=='Terreno'},{k:'cp_vagas',l:'Vagas',t:'num',show:g=>g('cp_tipo')!=='Terreno'},
    {k:'cp_mob',l:'Mobília',t:'select',opts:['','Sem mobília','Semimobiliado','Mobiliado'],s:2,show:g=>!['Terreno','Galpão'].includes(g('cp_tipo'))},
-   {k:'cp_estado',l:'Estado de conservação',t:'select',opts:['','Novo','Reformado','Bom','Precisa de reforma'],s:2,show:g=>g('cp_tipo')!=='Terreno'},{k:'cp_reforma',l:'Reformas feitas',s:4,show:g=>g('cp_tipo')!=='Terreno'},
-   {k:'cp_carac',l:'Itens do imóvel e do condomínio',t:'checks',s:4,show:g=>g('cp_tipo')!=='Terreno',opts:['Aceita pet','Ar-condicionado','Armários embutidos','Varanda','Varanda gourmet','Churrasqueira','Área de serviço','Depósito','Gás encanado','Aquecimento a gás','Elevador','Portaria 24h','Piscina','Academia','Salão de festas','Espaço gourmet','Playground','Brinquedoteca','Quadra','Coworking','Lavanderia coletiva','Acesso sem degraus']}]},
-  {id:'valores',t:'Valores e documentação',sub:'Valores pretendidos, custos e situação do imóvel.',fields:[
+   {k:'cp_ocup',l:'Ocupação atual',t:'select',opts:['','Desocupado','Ocupado pelo proprietário','Alugado'],s:2}]},
+  {id:'valores',t:'Valores',sub:'Valor pretendido e custos mensais.',fields:[
    {k:'cp_venda',l:'Valor pretendido de venda',t:'brl',s:2,show:g=>!['Locação','Temporada'].includes(g('cp_fin'))},{k:'cp_aluguel',l:'Aluguel pretendido',t:'brl',s:2,show:g=>g('cp_fin')!=='Venda'},
-   {k:'cp_condv',l:'Condomínio mensal',t:'brl'},{k:'cp_iptuv',l:'IPTU mensal',t:'brl'},{k:'cp_iptua',l:'IPTU anual',t:'brl'},{k:'cp_iptun',l:'Número do contribuinte (IPTU)'},
-   {k:'cp_mat',l:'Matrícula'},{k:'cp_cart',l:'Cartório de registro'},
-   {k:'cp_ocup',l:'Ocupação atual',t:'select',opts:['','Desocupado','Ocupado pelo proprietário','Alugado'],s:2},{k:'cp_chaves',l:'Chaves',t:'select',opts:['','Com o proprietário','Na portaria','Com a imobiliária'],s:2},
-   {k:'cp_pend',l:'Pendências (infiltração, documentação, dívidas)',t:'textarea',s:4}]},
-  {id:'proprietario',t:'Proprietário',sub:'Contato e situação da negociação.',fields:[
-   {k:'cp_nome',l:'Nome completo',s:2,req:true},{k:'cp_cpf',l:'CPF',t:'cpf'},{k:'cp_tel',l:'Telefone',t:'tel',req:true},{k:'cp_email',l:'E-mail',t:'email',s:2},
-   {k:'cp_decide',l:'Quem decide junto (cônjuge, herdeiros, sócios)',s:2},
-   {k:'cp_outra',l:'Já está com outra imobiliária?',t:'radio',opts:['Sim','Não'],s:2},{k:'cp_prazo',l:'Prazo para vender ou alugar',s:2},
-   {k:'cp_motivo',l:'Motivo da venda ou locação',s:4}]},
+   {k:'cp_condv',l:'Condomínio mensal',t:'brl',s:2},{k:'cp_iptuv',l:'IPTU mensal',t:'brl',s:2}]},
+  {id:'proprietario',t:'Proprietário',sub:'Dados de contato.',fields:[
+   {k:'cp_nome',l:'Nome completo',s:2,req:true},{k:'cp_cpf',l:'CPF',t:'cpf',req:true},{k:'cp_tel',l:'Telefone',t:'tel',req:true},{k:'cp_email',l:'E-mail',t:'email',s:2}]},
   {id:'fotos',t:'Fotos do imóvel',sub:'Opcional. Até 15 fotos para a nossa referência.',fields:[{k:'fotos',l:'Fotos',t:'photos',s:4}]},
   origem()],
  docs:()=>[DOC.imovel,DOC.prop],regra:''},
@@ -581,6 +571,7 @@ if(!window.jspdf){aviso('O gerador de PDF não carregou. Verifique a internet e 
 try{const {doc,arquivo}=gerarPDF();const blob=doc.output('blob');const file=new File([blob],arquivo,{type:'application/pdf'});
 if(TIPOS[tipo].upload&&compartilhar){const bt=document.getElementById('send');bt.disabled=true;aviso('Enviando a ficha'+(FOTOS.length?' e '+FOTOS.length+' foto(s)':'')+'. Aguarde.',true);
 try{const fd=new FormData();fd.append('endereco',val('cp_end'));fd.append('proprietario',val('cp_nome'));fd.append('telefone',val('cp_tel'));fd.append('finalidade',val('cp_fin'));
+const dados={};(TIPOS[tipo].secs()||[]).forEach(sec=>(sec.fields||[]).forEach(f=>{if(f.k&&f.t!=='photos')dados[f.k]=val(f.k)}));fd.append('dados',JSON.stringify(dados));
 fd.append('pdf',file);FOTOS.forEach((f,i)=>fd.append('foto'+(i+1),new File([f.blob],'foto_'+String(i+1).padStart(2,'0')+'.jpg',{type:'image/jpeg'})));
 const r=await fetch(API+'/ficha-lhsp-captacao',{method:'POST',body:fd});if(!r.ok)throw 0;aviso('Ficha enviada para a LHSP. Obrigado. Entraremos em contato para agendar as fotos e vídeos do imóvel.',true)}
 catch(err){aviso('Não foi possível enviar agora. Verifique a internet e tente de novo, ou use Salvar PDF e envie pelo WhatsApp para '+FONE_LHSP+'.')}
