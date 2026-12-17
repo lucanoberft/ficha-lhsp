@@ -380,7 +380,7 @@ const TIPOS={
  docs:()=>[DOC.prop,DOC.imovel],regra:''},
 'captacao':{nome:'Captação de imóvel',curto:'Captação',desc:'Dados do imóvel e do proprietário para venda ou locação, com fotos de referência.',eye:'Captação · Imóvel',tit:'Ficha de captação de imóvel',
  lead:'Preencha os dados do imóvel e do proprietário. No fim, envie a ficha para a LHSP ou salve em PDF.',upload:true,
- pre:['cp_fin','cp_tipo','cp_end','cp_bairro'],
+ pre:[],
  req:[['cp_nome','nome do proprietário'],['cp_cpf','CPF do proprietário'],['cp_tel','telefone do proprietário'],['cp_end','endereço do imóvel']],
  secs:()=>[{id:'imovel',t:'Imóvel',sub:'Localização e finalidade.',fields:[
    {k:'cp_fin',l:'Finalidade',free:true,t:'select',opts:['Locação','Venda','Venda e locação','Temporada'],s:2},{k:'cp_tipo',l:'Tipo de imóvel',free:true,t:'select',opts:['Apartamento','Casa','Sala comercial','Loja','Galpão','Terreno','Rural','Outro'],s:2},
@@ -573,7 +573,7 @@ if(TIPOS[tipo].upload&&compartilhar){const bt=document.getElementById('send');bt
 try{const fd=new FormData();fd.append('endereco',val('cp_end'));fd.append('proprietario',val('cp_nome'));fd.append('telefone',val('cp_tel'));fd.append('finalidade',val('cp_fin'));
 const dados={};(TIPOS[tipo].secs()||[]).forEach(sec=>(sec.fields||[]).forEach(f=>{if(f.k&&f.t!=='photos')dados[f.k]=val(f.k)}));fd.append('dados',JSON.stringify(dados));
 fd.append('pdf',file);FOTOS.forEach((f,i)=>fd.append('foto'+(i+1),new File([f.blob],'foto_'+String(i+1).padStart(2,'0')+'.jpg',{type:'image/jpeg'})));
-const r=await fetch(API+'/ficha-lhsp-captacao',{method:'POST',body:fd});if(!r.ok)throw 0;aviso('Ficha enviada para a LHSP. Obrigado. Entraremos em contato para agendar as fotos e vídeos do imóvel.',true)}
+const r=await fetch(API+'/ficha-lhsp-captacao',{method:'POST',body:fd});if(!r.ok)throw 0;try{localStorage.removeItem(KEY())}catch(e){}aviso('Ficha enviada para a LHSP. Obrigado. Entraremos em contato para agendar as fotos e vídeos do imóvel.',true)}
 catch(err){aviso('Não foi possível enviar agora. Verifique a internet e tente de novo, ou use Salvar PDF e envie pelo WhatsApp para '+FONE_LHSP+'.')}
 bt.disabled=false;return}
 const cel=/Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -623,20 +623,25 @@ box.innerHTML=ORDEM.map(k=>`<button type="button" class="tipo" data-t="${k}"><b>
 const pf=document.getElementById('preForm');const out=document.getElementById('linkOut'),wa=document.getElementById('linkWa'),lm=document.getElementById('linkMsg'),bt=document.getElementById('linkGen'),cp=document.getElementById('linkCopy');
 let atual='',sel=null;
 const limpa=()=>{atual='';out.value='';wa.classList.add('off');cp.classList.add('off');lm.textContent='Preencha o que já sabe e toque em Gerar link.'};
+const pronto=u=>{atual=u;out.value=u;
+wa.href='https://wa.me/?text='+encodeURIComponent(TIPOS[sel].upload?('Segue a '+TIPOS[sel].tit.toLowerCase()+' da LHSP. Preencha os dados, toque em Adicionar fotos para escolher as fotos do imóvel e, no fim, toque em Enviar para a LHSP: '+u):('Segue a '+TIPOS[sel].tit.toLowerCase()+' da LHSP. Preencha e envie o PDF por aqui: '+u));
+wa.classList.remove('off');cp.classList.remove('off')};
 box.addEventListener('click',e=>{const b=e.target.closest('.tipo');if(!b)return;sel=b.dataset.t;box.querySelectorAll('.tipo').forEach(x=>x.classList.toggle('on',x===b));
 const T=TIPOS[sel];const all=T.secs().flatMap(s=>s.rep?[]:s.fields);const fs=T.pre.map(k=>all.find(f=>f.k===k)).filter(Boolean);
 pf.innerHTML=groupHTML(fs.map(f=>({...f,req:false})),'');for(const f of fs)if(f.v&&pf.elements[f.k])pf.elements[f.k].value=f.v;
 document.getElementById('admPreTit').textContent='Dados que a LHSP já preenche: '+T.curto;
 const livre=fs.length&&fs.every(f=>f.free);document.querySelector('#admPre .ch p').textContent=livre?'Opcional. O cliente recebe esses campos preenchidos e pode corrigir.':'O cliente recebe esses campos preenchidos e travados.';
-document.getElementById('admPre').classList.remove('hide');document.getElementById('admLink').classList.remove('hide');limpa();
-document.getElementById('admPre').scrollIntoView({behavior:'smooth',block:'start'})});
+const fixo=!fs.length;const ap=document.getElementById('admPre'),al=document.getElementById('admLink');
+ap.classList.toggle('hide',fixo);al.classList.remove('hide');bt.classList.toggle('hide',fixo);
+al.querySelector('.ch .n').textContent=fixo?'2':'3';al.querySelector('label').textContent=fixo?'Link da ficha':'Link gerado';
+al.querySelector('.ch p').textContent=fixo?'Este link é fixo. O mesmo link pode ser enviado a todos os proprietários.':'Gere o link e envie pelo WhatsApp.';
+limpa();if(fixo){pronto(location.origin+location.pathname+'?t='+sel);lm.textContent='Envie pelo WhatsApp ou copie.'}
+(fixo?al:ap).scrollIntoView({behavior:'smooth',block:'start'})});
 pf.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.mask)t.value=masks[t.dataset.mask](t.value);limpa()});pf.addEventListener('change',limpa);
 bt.addEventListener('click',async()=>{if(!sel)return;const d={};for(const el of pf.elements){if(!el.name)continue;if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else if(el.value.trim())d[el.name]=el.value.trim()}
 bt.disabled=true;lm.textContent='Gerando link...';
 try{const r=await fetch(API+'/ficha-lhsp-salvar?'+new URLSearchParams({t:sel,d:JSON.stringify(d)}));const j=await r.json();if(!j.codigo)throw 0;
-atual=location.origin+location.pathname+'?c='+j.codigo;out.value=atual;
-wa.href='https://wa.me/?text='+encodeURIComponent(TIPOS[sel].upload?('Segue a '+TIPOS[sel].tit.toLowerCase()+' da LHSP. Preencha os dados, toque em Adicionar fotos para escolher as fotos do imóvel e, no fim, toque em Enviar para a LHSP: '+atual):('Segue a '+TIPOS[sel].tit.toLowerCase()+' da LHSP. Preencha e envie o PDF por aqui: '+atual));
-wa.classList.remove('off');cp.classList.remove('off');lm.textContent='Link pronto. Envie pelo WhatsApp ou copie.'}
+pronto(location.origin+location.pathname+'?c='+j.codigo);lm.textContent='Link pronto. Envie pelo WhatsApp ou copie.'}
 catch(e){lm.textContent='Não foi possível gerar o link agora. Tente de novo em instantes.'}bt.disabled=false});
 cp.addEventListener('click',async()=>{if(!atual)return;try{await navigator.clipboard.writeText(atual);lm.textContent='Link copiado.'}catch(e){out.select();lm.textContent='Selecione e copie o link acima.'}});
 }
